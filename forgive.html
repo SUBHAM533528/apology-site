@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Forgive Me?</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<button class="music-toggle" id="musicToggle" aria-label="Toggle music">🔇</button>
+<audio id="bgMusic" loop>
+  <source src="music.mp3" type="audio/mpeg" />
+</audio>
+
+<div class="card">
+  <div class="progress">
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot active"></span>
+    <span class="dot"></span>
+  </div>
+  <div class="icon">🥺</div>
+  <h1>So... can you forgive me?</h1>
+  <p>I promise I mean every word. Please say yes.</p>
+  <div class="buttons">
+    <button class="btn-primary" id="yesBtn">Yes, I forgive you 💕</button>
+    <button class="btn-secondary" id="noBtn">No</button>
+  </div>
+</div>
+
+<script src="common.js"></script>
+<script>
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+
+  function dodge() {
+    const btnRect = noBtn.getBoundingClientRect();
+
+    // The card uses backdrop-filter, which makes it the containing block
+    // for any position:fixed descendant — so the button can only "jump"
+    // as far as the card's edges. Move it to <body> once so it's free
+    // to roam the whole viewport, and give it a z-index above the card.
+    if (noBtn.parentElement !== document.body) {
+      noBtn.style.width = btnRect.width + 'px';
+      document.body.appendChild(noBtn);
+      noBtn.style.zIndex = '9999';
+    }
+
+    const btnWidth = btnRect.width;
+    const btnHeight = btnRect.height;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const margin = 20;
+
+    const cardRect = document.querySelector('.card').getBoundingClientRect();
+    const pad = 16; // keep a little breathing room around the card too
+    const cardTop = cardRect.top - pad;
+    const cardBottom = cardRect.bottom + pad;
+    const cardLeft = cardRect.left - pad;
+    const cardRight = cardRect.right + pad;
+
+    // Build up to 4 candidate bands that are guaranteed not to overlap the card.
+    const bands = [];
+    if (cardTop - btnHeight - margin > margin) {
+      bands.push({ xMin: margin, xMax: vw - btnWidth - margin, yMin: margin, yMax: cardTop - btnHeight });
+    }
+    if (cardBottom + btnHeight + margin < vh - margin) {
+      bands.push({ xMin: margin, xMax: vw - btnWidth - margin, yMin: cardBottom, yMax: vh - btnHeight - margin });
+    }
+    if (cardLeft - btnWidth - margin > margin) {
+      bands.push({ xMin: margin, xMax: cardLeft - btnWidth, yMin: margin, yMax: vh - btnHeight - margin });
+    }
+    if (cardRight + btnWidth + margin < vw - margin) {
+      bands.push({ xMin: cardRight, xMax: vw - btnWidth - margin, yMin: margin, yMax: vh - btnHeight - margin });
+    }
+
+    let newX, newY;
+    if (bands.length > 0) {
+      const band = bands[Math.floor(Math.random() * bands.length)];
+      newX = band.xMin + Math.random() * Math.max(1, band.xMax - band.xMin);
+      newY = band.yMin + Math.random() * Math.max(1, band.yMax - band.yMin);
+    } else {
+      // Extremely small viewport fallback — just pick anywhere on screen.
+      newX = Math.max(margin, Math.random() * (vw - btnWidth - margin));
+      newY = Math.max(margin, Math.random() * (vh - btnHeight - margin));
+    }
+
+    noBtn.classList.add('fixed-pos');
+    noBtn.style.left = newX + 'px';
+    noBtn.style.top = newY + 'px';
+  }
+
+  noBtn.addEventListener('mouseenter', dodge);
+  noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); dodge(); }, { passive: false });
+  noBtn.addEventListener('click', (e) => { e.preventDefault(); dodge(); });
+
+  yesBtn.addEventListener('click', () => {
+    window.location.href = 'celebrate.html';
+  });
+</script>
+</body>
+</html>
